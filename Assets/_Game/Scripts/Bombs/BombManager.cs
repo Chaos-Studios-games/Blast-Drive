@@ -7,13 +7,19 @@ namespace BlastDrive.Bombs
     public class BombManager : MonoBehaviour
     {
         [SerializeField] private ArenaGrid arenaGrid;
-        [SerializeField] private GameObject bombPrefab;
+        [SerializeField] private Bomb bombPrefab;
+        [SerializeField] private ExplosionSystem explosionSystem;
 
-        private readonly Dictionary<Vector3Int, GameObject> bombs
-            = new Dictionary<Vector3Int, GameObject>();
+        private readonly Dictionary<Vector3Int, Bomb> bombs
+            = new Dictionary<Vector3Int, Bomb>();
 
-        public bool TryPlaceBomb(Vector3 worldPosition)
+        public bool TryPlaceBomb(
+            Vector3 worldPosition,
+            int explosionRange,
+            out Bomb bomb)
         {
+            bomb = null;
+
             Vector3Int cell = arenaGrid.WorldToCell(worldPosition);
 
             if (!arenaGrid.IsWalkable(cell))
@@ -24,16 +30,44 @@ namespace BlastDrive.Bombs
 
             Vector3 position = arenaGrid.GetCellCenter(cell);
 
-            GameObject bomb = Instantiate(
+            bomb = Instantiate(
                 bombPrefab,
                 position,
                 Quaternion.identity,
                 transform
             );
 
+            bomb.Initialize(cell, explosionRange);
+            bomb.Detonated += OnBombDetonated;
+
             bombs.Add(cell, bomb);
 
             return true;
+        }
+
+        private void OnBombDetonated(Bomb bomb)
+        {
+            bomb.Detonated -= OnBombDetonated;
+
+            bombs.Remove(bomb.Cell);
+
+            List<Vector3Int> affectedCells =
+                explosionSystem.GetAffectedCells(
+                    bomb.Cell,
+                    bomb.ExplosionRange
+                );
+
+            explosionSystem.DestroyAffectedBlocks(affectedCells);
+
+            explosionSystem.SpawnExplosions(affectedCells);
+
+            foreach (Vector3Int cell in affectedCells)
+            {
+                if (bombs.TryGetValue(cell, out Bomb affectedBomb))
+                {
+                    affectedBomb.Detonate();
+                }
+            }
         }
     }
 }

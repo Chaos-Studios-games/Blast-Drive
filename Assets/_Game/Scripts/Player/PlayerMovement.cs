@@ -5,9 +5,10 @@ namespace BlastDrive.Player
 {
     [RequireComponent(typeof(Rigidbody2D))]
     [RequireComponent(typeof(PlayerInput))]
+    [RequireComponent(typeof(PlayerStats))]
     public class PlayerMovement : MonoBehaviour
     {
-        [SerializeField] private float moveSpeed = 5f;
+        private PlayerStats stats;
 
         private Rigidbody2D rb;
         private InputAction moveAction;
@@ -16,6 +17,7 @@ namespace BlastDrive.Player
         private void Awake()
         {
             rb = GetComponent<Rigidbody2D>();
+            stats = GetComponent<PlayerStats>();
         }
 
         private void Start()
@@ -32,7 +34,7 @@ namespace BlastDrive.Player
 
         private void FixedUpdate()
         {
-            rb.linearVelocity = moveInput * moveSpeed;
+            rb.linearVelocity = moveInput * stats.MoveSpeed;
         }
 
         private void OnDisable()

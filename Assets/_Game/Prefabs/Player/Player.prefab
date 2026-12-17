@@ -13,8 +13,10 @@ GameObject:
   - component: {fileID: 5793650977121491316}
   - component: {fileID: 1611499384349557203}
   - component: {fileID: 1013963224899848929}
+  - component: {fileID: 1318873656313281650}
   - component: {fileID: 3766361322830374633}
-  m_Layer: 0
+  - component: {fileID: 8108914300626490658}
+  m_Layer: 3
   m_Name: Player
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -199,6 +201,20 @@ MonoBehaviour:
   m_DefaultActionMap: Gameplay
   m_SplitScreenIndex: -1
   m_Camera: {fileID: 0}
+--- !u!114 &1318873656313281650
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6297516548356335896}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 58310bc923abaa247877d5596d87e63d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlastDrive.Player.PlayerHealth
+  maxHealth: 2
+  invulnerabilityDuration: 0.6
 --- !u!114 &3766361322830374633
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -211,4 +227,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dbaef6358607d3a4ba4ff2c717418d82, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BlastDrive.Player.PlayerMovement
-  moveSpeed: 5
+--- !u!114 &8108914300626490658
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6297516548356335896}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 10da3c3bc5c713a46bd8cc4d5fc23427, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlastDrive.Player.PlayerStats
+  moveSpeed: 3
+  bombCapacity: 1
+  explosionRange: 1

@@ -7,6 +7,7 @@ namespace BlastDrive.Arena
     {
         [SerializeField] private Tilemap groundTilemap;
         [SerializeField] private Tilemap wallsTilemap;
+        [SerializeField] private Tilemap destructibleTilemap;
 
         public Vector3Int WorldToCell(Vector3 worldPosition)
         {
@@ -18,10 +19,34 @@ namespace BlastDrive.Arena
             return groundTilemap.GetCellCenterWorld(cell);
         }
 
+        public bool HasGround(Vector3Int cell)
+        {
+            return groundTilemap.HasTile(cell);
+        }
+
+        public bool HasWall(Vector3Int cell)
+        {
+            return wallsTilemap.HasTile(cell);
+        }
+
+        public bool HasDestructible(Vector3Int cell)
+        {
+            return destructibleTilemap.HasTile(cell);
+        }
+
         public bool IsWalkable(Vector3Int cell)
         {
-            return groundTilemap.HasTile(cell)
-                && !wallsTilemap.HasTile(cell);
+            return HasGround(cell)
+                && !HasWall(cell)
+                && !HasDestructible(cell);
+        }
+
+        public void DestroyBlock(Vector3Int cell)
+        {
+            if (!HasDestructible(cell))
+                return;
+
+            destructibleTilemap.SetTile(cell, null);
         }
     }
 }
