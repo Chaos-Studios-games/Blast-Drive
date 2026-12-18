@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 506302ad6d2a03a4a96d154d2ad33827, type: 3}
+  m_Name: LootTable_Common
+  m_EditorClassIdentifier: Assembly-CSharp::LootTable
+  entries:
+  - item: {fileID: 11400000, guid: 038bc17453008f44cb0e27bd48f06056, type: 2}
+    weight: 40
+  - item: {fileID: 11400000, guid: d9c03658948173a4cb454ce6d97e6e86, type: 2}
+    weight: 35
+  - item: {fileID: 11400000, guid: 4f96091e0c3ea114db42ebf601e6b4fb, type: 2}
+    weight: 25

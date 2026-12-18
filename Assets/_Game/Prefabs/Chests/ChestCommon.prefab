@@ -139,6 +139,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Chest
   rarity: 0
+  lootTable: {fileID: 11400000, guid: 1a4c141af14fc7547982990ae3663c15, type: 2}
 --- !u!61 &9105022263988077518
 BoxCollider2D:
   m_ObjectHideFlags: 0
