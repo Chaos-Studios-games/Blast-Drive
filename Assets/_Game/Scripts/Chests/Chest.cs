@@ -11,8 +11,10 @@ public class Chest : MonoBehaviour
     public ChestRarity Rarity => rarity;
     public bool IsOpened => isOpened;
 
-    public bool TryOpen()
+    public bool TryOpen(out ItemData reward)
     {
+        reward = null;
+
         if (isOpened)
             return false;
 
@@ -22,7 +24,7 @@ public class Chest : MonoBehaviour
             return false;
         }
 
-        ItemData reward = lootTable.Roll();
+        reward = lootTable.Roll();
 
         if (reward == null)
         {

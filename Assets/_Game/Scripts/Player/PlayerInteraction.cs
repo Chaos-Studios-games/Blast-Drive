@@ -1,19 +1,26 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using BlastDrive.Player;
 
 [RequireComponent(typeof(PlayerInput))]
+[RequireComponent(typeof(PlayerStats))]
 public class PlayerInteraction : MonoBehaviour
 {
     private PlayerInput playerInput;
+    private PlayerStats stats;
     private InputAction interactAction;
 
     private readonly HashSet<Chest> nearbyChests = new();
 
-    private void Start()
+    private void Awake()
     {
         playerInput = GetComponent<PlayerInput>();
+        stats = GetComponent<PlayerStats>();
+    }
 
+    private void Start()
+    {
         interactAction = playerInput.actions.FindAction(
             "Gameplay/Interact", true
         );
@@ -64,8 +71,10 @@ public class PlayerInteraction : MonoBehaviour
             }
         }
 
-        if (closestChest != null && closestChest.TryOpen())
+        if (closestChest != null &&
+            closestChest.TryOpen(out ItemData reward))
         {
+            stats.ApplyUpgrade(reward);
             nearbyChests.Remove(closestChest);
         }
     }
