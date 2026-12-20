@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
@@ -8,6 +9,8 @@ namespace BlastDrive.Arena
         [SerializeField] private Tilemap groundTilemap;
         [SerializeField] private Tilemap wallsTilemap;
         [SerializeField] private Tilemap destructibleTilemap;
+
+        public event Action<Vector3Int> BlockDestroyed;
 
         public Vector3Int WorldToCell(Vector3 worldPosition)
         {
@@ -47,6 +50,8 @@ namespace BlastDrive.Arena
                 return;
 
             destructibleTilemap.SetTile(cell, null);
+
+            BlockDestroyed?.Invoke(cell);
         }
     }
 }
