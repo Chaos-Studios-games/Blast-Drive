@@ -9,7 +9,7 @@ namespace BlastDrive.Bombs
         [SerializeField] private ArenaGrid arenaGrid;
         [SerializeField] private Bomb bombPrefab;
         [SerializeField] private ExplosionSystem explosionSystem;
-
+        [SerializeField] private ChestSpawner chestSpawner;
         private readonly Dictionary<Vector3Int, Bomb> bombs
             = new Dictionary<Vector3Int, Bomb>();
 
@@ -24,6 +24,12 @@ namespace BlastDrive.Bombs
 
             if (!arenaGrid.IsWalkable(cell))
                 return false;
+
+            if (chestSpawner != null &&
+                chestSpawner.HasChestAtCell(cell))
+            {
+                return false;
+            }
 
             if (bombs.ContainsKey(cell))
                 return false;

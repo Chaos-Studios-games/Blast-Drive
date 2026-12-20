@@ -120,4 +120,11 @@ public class ChestSpawner : MonoBehaviour
 
         return true;
     }
+
+
+    public bool HasChestAtCell(Vector3Int cell)
+    {
+        return activeChests.TryGetValue(cell, out Chest chest)
+            && chest != null;
+    }
 }
