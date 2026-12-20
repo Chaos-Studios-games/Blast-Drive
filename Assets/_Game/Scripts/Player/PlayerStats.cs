@@ -19,9 +19,34 @@ namespace BlastDrive.Player
         [SerializeField, Min(0.01f)]
         private float moveSpeedPerLevel = 0.5f;
 
+        [Header("Stat Limits")]
+        [SerializeField, Min(0.01f)]
+        private float maxMoveSpeed = 6f;
+
+        [SerializeField, Min(1)]
+        private int maxBombCapacity = 5;
+
+        [SerializeField, Min(1)]
+        private int maxExplosionRange = 5;
+
         public float MoveSpeed => moveSpeed;
         public int BombCapacity => bombCapacity;
         public int ExplosionRange => explosionRange;
+
+        private void Awake()
+        {
+            moveSpeed = Mathf.Clamp(
+                moveSpeed, 0f, maxMoveSpeed
+            );
+
+            bombCapacity = Mathf.Clamp(
+                bombCapacity, 1, maxBombCapacity
+            );
+
+            explosionRange = Mathf.Clamp(
+                explosionRange, 1, maxExplosionRange
+            );
+        }
 
         public void ApplyUpgrade(ItemData item)
         {
@@ -30,19 +55,46 @@ namespace BlastDrive.Player
 
             int levels = item.UpgradeLevels;
 
+            float previousSpeed = moveSpeed;
+            int previousCapacity = bombCapacity;
+            int previousRange = explosionRange;
+
             switch (item.EffectType)
             {
                 case ItemEffectType.BombCapacity:
-                    bombCapacity += levels;
+                    bombCapacity = Mathf.Min(
+                        bombCapacity + levels,
+                        maxBombCapacity
+                    );
                     break;
 
                 case ItemEffectType.ExplosionRange:
-                    explosionRange += levels;
+                    explosionRange = Mathf.Min(
+                        explosionRange + levels,
+                        maxExplosionRange
+                    );
                     break;
 
                 case ItemEffectType.MovementSpeed:
-                    moveSpeed += levels * moveSpeedPerLevel;
+                    moveSpeed = Mathf.Min(
+                        moveSpeed + levels * moveSpeedPerLevel,
+                        maxMoveSpeed
+                    );
                     break;
+            }
+
+            bool upgraded =
+                !Mathf.Approximately(previousSpeed, moveSpeed)
+                || previousCapacity != bombCapacity
+                || previousRange != explosionRange;
+
+            if (!upgraded)
+            {
+                Debug.Log(
+                    $"Stat limit reached: {item.DisplayName}"
+                );
+
+                return;
             }
 
             Debug.Log(
