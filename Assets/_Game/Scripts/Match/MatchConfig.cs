@@ -26,10 +26,14 @@ namespace BlastDrive.Match
         [SerializeField, Min(1f)]
         private float timeLimitSeconds = 180f;
 
+        [SerializeField, Min(1)]
+        private int roundCount = 3;
+
         public string DisplayName => displayName;
         public GameModeType GameMode => gameMode;
         public MatchFormat Format => format;
         public int MaxPlayers => maxPlayers;
         public float TimeLimitSeconds => timeLimitSeconds;
+        public int RoundCount => roundCount;
     }
 }

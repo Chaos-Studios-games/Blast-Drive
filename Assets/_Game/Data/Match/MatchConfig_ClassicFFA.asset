@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 272f314f312157e4d858cbadcf91c156, type: 3}
   m_Name: MatchConfig_ClassicFFA
   m_EditorClassIdentifier: Assembly-CSharp::BlastDrive.Match.MatchConfig
-  displayName: 
+  displayName: Classic Battle
   gameMode: 0
   format: 0
   maxPlayers: 4
