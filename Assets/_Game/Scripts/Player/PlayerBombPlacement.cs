@@ -29,6 +29,10 @@ namespace BlastDrive.Player
             placeBombAction = playerInput.actions
                 .FindAction("Gameplay/PlaceBomb", true);
         }
+        public void SetBombManager(BombManager manager)
+        {
+            bombManager = manager;
+        }
 
         private void Update()
         {
