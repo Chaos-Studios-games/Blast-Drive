@@ -9,13 +9,14 @@ namespace BlastDrive.Bombs
         [SerializeField] private ArenaGrid arenaGrid;
         [SerializeField] private Bomb bombPrefab;
         [SerializeField] private ExplosionSystem explosionSystem;
-
+        [SerializeField] private ChestSpawner chestSpawner;
         private readonly Dictionary<Vector3Int, Bomb> bombs
             = new Dictionary<Vector3Int, Bomb>();
 
         public bool TryPlaceBomb(
             Vector3 worldPosition,
             int explosionRange,
+            int ownerPlayerId,
             out Bomb bomb)
         {
             bomb = null;
@@ -24,6 +25,12 @@ namespace BlastDrive.Bombs
 
             if (!arenaGrid.IsWalkable(cell))
                 return false;
+
+            if (chestSpawner != null &&
+                chestSpawner.HasChestAtCell(cell))
+            {
+                return false;
+            }
 
             if (bombs.ContainsKey(cell))
                 return false;
@@ -37,7 +44,11 @@ namespace BlastDrive.Bombs
                 transform
             );
 
-            bomb.Initialize(cell, explosionRange);
+            bomb.Initialize(
+                cell,
+                explosionRange,
+                ownerPlayerId
+            );
             bomb.Detonated += OnBombDetonated;
 
             bombs.Add(cell, bomb);
@@ -59,7 +70,10 @@ namespace BlastDrive.Bombs
 
             explosionSystem.DestroyAffectedBlocks(affectedCells);
 
-            explosionSystem.SpawnExplosions(affectedCells);
+            explosionSystem.SpawnExplosions(
+                affectedCells,
+                bomb.OwnerPlayerId
+            );
 
             foreach (Vector3Int cell in affectedCells)
             {
@@ -67,6 +81,31 @@ namespace BlastDrive.Bombs
                 {
                     affectedBomb.Detonate();
                 }
+            }
+        }
+
+        public void RemoveBombAtCell(Vector3Int cell)
+        {
+            if (!bombs.TryGetValue(cell, out Bomb bomb))
+                return;
+
+            bombs.Remove(cell);
+
+            if (bomb == null)
+                return;
+
+            bomb.Detonated -= OnBombDetonated;
+
+            bomb.Cancel();
+        }
+
+        public void ClearBombs()
+        {
+            List<Vector3Int> cells = new(bombs.Keys);
+
+            foreach (Vector3Int cell in cells)
+            {
+                RemoveBombAtCell(cell);
             }
         }
     }

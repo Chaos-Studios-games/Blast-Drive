@@ -6,10 +6,11 @@ namespace BlastDrive.Player
     [RequireComponent(typeof(Rigidbody2D))]
     [RequireComponent(typeof(PlayerInput))]
     [RequireComponent(typeof(PlayerStats))]
+    [RequireComponent(typeof(PlayerHealth))]
     public class PlayerMovement : MonoBehaviour
     {
         private PlayerStats stats;
-
+        private PlayerHealth health;
         private Rigidbody2D rb;
         private InputAction moveAction;
         private Vector2 moveInput;
@@ -18,6 +19,7 @@ namespace BlastDrive.Player
         {
             rb = GetComponent<Rigidbody2D>();
             stats = GetComponent<PlayerStats>();
+            health = GetComponent<PlayerHealth>();
         }
 
         private void Start()
@@ -29,12 +31,16 @@ namespace BlastDrive.Player
 
         private void Update()
         {
-            moveInput = moveAction.ReadValue<Vector2>();
+            moveInput = health.CanAct
+                ? moveAction.ReadValue<Vector2>()
+                : Vector2.zero;
         }
 
         private void FixedUpdate()
         {
-            rb.linearVelocity = moveInput * stats.MoveSpeed;
+            rb.linearVelocity = health.CanAct
+                ? moveInput * stats.MoveSpeed
+                : Vector2.zero;
         }
 
         private void OnDisable()

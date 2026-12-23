@@ -6,11 +6,13 @@ namespace BlastDrive.Player
 {
     [RequireComponent(typeof(PlayerInput))]
     [RequireComponent(typeof(PlayerStats))]
+    [RequireComponent(typeof(PlayerHealth))]
     public class PlayerBombPlacement : MonoBehaviour
     {
         [SerializeField] private BombManager bombManager;
 
         private PlayerStats stats;
+        private PlayerHealth health;
         private InputAction placeBombAction;
 
         private int activeBombs;
@@ -20,6 +22,7 @@ namespace BlastDrive.Player
         private void Awake()
         {
             stats = GetComponent<PlayerStats>();
+            health = GetComponent<PlayerHealth>();
         }
 
         private void Start()
@@ -29,9 +32,15 @@ namespace BlastDrive.Player
             placeBombAction = playerInput.actions
                 .FindAction("Gameplay/PlaceBomb", true);
         }
+        public void SetBombManager(BombManager manager)
+        {
+            bombManager = manager;
+        }
 
         private void Update()
         {
+            if (!health.CanAct)
+                return;
             if (placeBombAction.WasPressedThisFrame())
             {
                 TryPlaceBomb();
@@ -42,10 +51,10 @@ namespace BlastDrive.Player
         {
             if (activeBombs >= stats.BombCapacity)
                 return;
-
             bool placed = bombManager.TryPlaceBomb(
                 transform.position,
                 stats.ExplosionRange,
+                health.PlayerId,
                 out Bomb bomb
             );
 
@@ -54,12 +63,12 @@ namespace BlastDrive.Player
 
             activeBombs++;
 
-            bomb.Detonated += OnOwnBombDetonated;
+            bomb.Removed += OnOwnBombRemoved;
         }
 
-        private void OnOwnBombDetonated(Bomb bomb)
+        private void OnOwnBombRemoved(Bomb bomb)
         {
-            bomb.Detonated -= OnOwnBombDetonated;
+            bomb.Removed -= OnOwnBombRemoved;
 
             activeBombs = Mathf.Max(0, activeBombs - 1);
         }

@@ -120,4 +120,44 @@ public class ChestSpawner : MonoBehaviour
 
         return true;
     }
+
+
+    public bool HasChestAtCell(Vector3Int cell)
+    {
+        return activeChests.TryGetValue(cell, out Chest chest)
+            && chest != null;
+    }
+
+
+    public void RemoveChestAtCell(Vector3Int cell)
+    {
+        if (!activeChests.TryGetValue(cell, out Chest chest))
+            return;
+
+        activeChests.Remove(cell);
+
+        if (chest == null)
+            return;
+
+        chest.gameObject.SetActive(false);
+
+        Destroy(chest.gameObject);
+    }
+
+    public void ClearChests()
+    {
+        List<Vector3Int> cells = new(activeChests.Keys);
+
+        foreach (Vector3Int cell in cells)
+        {
+            RemoveChestAtCell(cell);
+        }
+    }
+
+    public void ResetChests()
+    {
+        ClearChests();
+
+        SpawnInitialChests();
+    }
 }

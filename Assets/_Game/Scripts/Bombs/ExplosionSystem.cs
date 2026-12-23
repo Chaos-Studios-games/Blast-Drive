@@ -46,7 +46,9 @@ namespace BlastDrive.Bombs
             return affectedCells;
         }
 
-        public void SpawnExplosions(IReadOnlyList<Vector3Int> cells)
+        public void SpawnExplosions(
+    IReadOnlyList<Vector3Int> cells,
+    int ownerPlayerId)
         {
             foreach (Vector3Int cell in cells)
             {
@@ -59,6 +61,20 @@ namespace BlastDrive.Bombs
                     transform
                 );
 
+                ExplosionDamage explosionDamage =
+                    explosion.GetComponentInChildren<ExplosionDamage>();
+
+                if (explosionDamage != null)
+                {
+                    explosionDamage.Initialize(ownerPlayerId);
+                }
+                else
+                {
+                    Debug.LogError(
+                        "Explosion prefab is missing ExplosionDamage."
+                    );
+                }
+
                 Destroy(explosion, explosionDuration);
             }
         }
@@ -68,6 +84,16 @@ namespace BlastDrive.Bombs
             foreach (Vector3Int cell in cells)
             {
                 arenaGrid.DestroyBlock(cell);
+            }
+        }
+
+        public void ClearExplosions()
+        {
+            foreach (Transform child in transform)
+            {
+                child.gameObject.SetActive(false);
+
+                Destroy(child.gameObject);
             }
         }
     }
