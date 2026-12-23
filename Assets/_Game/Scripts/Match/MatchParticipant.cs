@@ -6,6 +6,9 @@ namespace BlastDrive.Match
     {
         public int PlayerId { get; }
         public string DisplayName { get; }
+        public int Score { get; private set; }
+        public int Eliminations { get; private set; }
+        public int RoundWins { get; private set; }
 
         public PlayerHealth Avatar { get; private set; }
 
@@ -24,6 +27,26 @@ namespace BlastDrive.Match
         public void AssignAvatar(PlayerHealth avatar)
         {
             Avatar = avatar;
+            Avatar.SetPlayerId(PlayerId);
+        }
+
+        public void RegisterElimination(int points)
+        {
+            Eliminations++;
+            Score += points;
+        }
+
+        public void RegisterRoundWin(int points)
+        {
+            RoundWins++;
+            Score += points;
+        }
+
+        public void ResetScore()
+        {
+            Score = 0;
+            Eliminations = 0;
+            RoundWins = 0;
         }
     }
 }

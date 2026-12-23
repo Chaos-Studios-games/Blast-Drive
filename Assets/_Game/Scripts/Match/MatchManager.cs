@@ -7,7 +7,7 @@ namespace BlastDrive.Match
         [Header("References")]
         [SerializeField] private MatchConfig config;
         [SerializeField] private RoundManager roundManager;
-
+        [SerializeField] private ScoreManager scoreManager;
         public MatchState State { get; private set; }
             = MatchState.Waiting;
 
@@ -32,6 +32,13 @@ namespace BlastDrive.Match
         [ContextMenu("Start Match")]
         public void StartMatch()
         {
+            if (config == null ||
+                roundManager == null ||
+                scoreManager == null)
+            {
+                Debug.LogError("Match references not assigned.");
+                return;
+            }
             if (State != MatchState.Waiting)
                 return;
 
@@ -41,6 +48,7 @@ namespace BlastDrive.Match
                 return;
             }
 
+            scoreManager.ResetScores();
             CurrentRound = 0;
 
             ChangeState(MatchState.Playing);
@@ -77,9 +85,13 @@ namespace BlastDrive.Match
             if (CurrentRound >= config.RoundCount)
             {
                 ChangeState(MatchState.Finished);
+
+                scoreManager.PrintMatchResult();
             }
             else
             {
+                scoreManager.PrintScoreboard();
+
                 Debug.Log("Waiting for next round.");
             }
         }

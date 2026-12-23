@@ -5,6 +5,9 @@ namespace BlastDrive.Match
 {
     public class RoundManager : MonoBehaviour
     {
+        [Header("References")]
+        [SerializeField] private PlayerManager playerManager;
+        [SerializeField] private ScoreManager scoreManager;
         public RoundState State { get; private set; }
             = RoundState.Waiting;
 
@@ -15,6 +18,25 @@ namespace BlastDrive.Match
             if (State != RoundState.Waiting &&
                 State != RoundState.Finished)
             {
+                return false;
+            }
+
+            if (playerManager == null || scoreManager == null)
+            {
+                Debug.LogError("Round references not assigned.");
+                return false;
+            }
+
+            if (playerManager.Participants.Count < 2)
+            {
+                Debug.LogWarning("Not enough participants.");
+                return false;
+            }
+
+            if (playerManager.GetAliveCount() !=
+                playerManager.Participants.Count)
+            {
+                Debug.LogWarning("Players must be reset first.");
                 return false;
             }
 
@@ -42,6 +64,7 @@ namespace BlastDrive.Match
         }
 
         [ContextMenu("Finish Round")]
+        [ContextMenu("Finish Round")]
         public void FinishRound()
         {
             if (State != RoundState.Playing &&
@@ -52,6 +75,24 @@ namespace BlastDrive.Match
 
             ChangeState(RoundState.Finished);
 
+            if (playerManager.GetAliveCount() == 1)
+            {
+                foreach (MatchParticipant participant
+                    in playerManager.Participants)
+                {
+                    if (!participant.IsAlive)
+                        continue;
+
+                    scoreManager.AwardRoundWin(participant);
+
+                    break;
+                }
+            }
+            else
+            {
+                Debug.Log("Round finished without a winner.");
+            }
+
             RoundFinished?.Invoke();
         }
 
@@ -60,6 +101,20 @@ namespace BlastDrive.Match
             State = newState;
 
             Debug.Log($"Round State: {State}");
+        }
+
+        private void LateUpdate()
+        {
+            if (State != RoundState.Playing &&
+                State != RoundState.Collapse)
+            {
+                return;
+            }
+
+            if (playerManager.GetAliveCount() <= 1)
+            {
+                FinishRound();
+            }
         }
     }
 }

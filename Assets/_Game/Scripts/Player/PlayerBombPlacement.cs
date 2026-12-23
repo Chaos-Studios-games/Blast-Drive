@@ -6,11 +6,13 @@ namespace BlastDrive.Player
 {
     [RequireComponent(typeof(PlayerInput))]
     [RequireComponent(typeof(PlayerStats))]
+    [RequireComponent(typeof(PlayerHealth))]
     public class PlayerBombPlacement : MonoBehaviour
     {
         [SerializeField] private BombManager bombManager;
 
         private PlayerStats stats;
+        private PlayerHealth health;
         private InputAction placeBombAction;
 
         private int activeBombs;
@@ -20,6 +22,7 @@ namespace BlastDrive.Player
         private void Awake()
         {
             stats = GetComponent<PlayerStats>();
+            health = GetComponent<PlayerHealth>();
         }
 
         private void Start()
@@ -46,10 +49,10 @@ namespace BlastDrive.Player
         {
             if (activeBombs >= stats.BombCapacity)
                 return;
-
             bool placed = bombManager.TryPlaceBomb(
                 transform.position,
                 stats.ExplosionRange,
+                health.PlayerId,
                 out Bomb bomb
             );
 

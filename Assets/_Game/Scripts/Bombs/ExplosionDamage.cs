@@ -9,6 +9,13 @@ namespace BlastDrive.Bombs
         [SerializeField, Min(1)]
         private int damage = 1;
 
+        private int ownerPlayerId;
+
+        public void Initialize(int sourcePlayerId)
+        {
+            ownerPlayerId = sourcePlayerId;
+        }
+
         private void OnTriggerEnter2D(Collider2D other)
         {
             PlayerHealth playerHealth =
@@ -17,7 +24,10 @@ namespace BlastDrive.Bombs
             if (playerHealth == null)
                 return;
 
-            playerHealth.TryTakeDamage(damage);
+            playerHealth.TryTakeDamage(
+                damage,
+                ownerPlayerId
+            );
         }
     }
 }

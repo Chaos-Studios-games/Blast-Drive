@@ -16,6 +16,7 @@ namespace BlastDrive.Bombs
         public bool TryPlaceBomb(
             Vector3 worldPosition,
             int explosionRange,
+            int ownerPlayerId,
             out Bomb bomb)
         {
             bomb = null;
@@ -43,7 +44,11 @@ namespace BlastDrive.Bombs
                 transform
             );
 
-            bomb.Initialize(cell, explosionRange);
+            bomb.Initialize(
+                cell,
+                explosionRange,
+                ownerPlayerId
+            );
             bomb.Detonated += OnBombDetonated;
 
             bombs.Add(cell, bomb);
@@ -65,7 +70,10 @@ namespace BlastDrive.Bombs
 
             explosionSystem.DestroyAffectedBlocks(affectedCells);
 
-            explosionSystem.SpawnExplosions(affectedCells);
+            explosionSystem.SpawnExplosions(
+                affectedCells,
+                bomb.OwnerPlayerId
+            );
 
             foreach (Vector3Int cell in affectedCells)
             {

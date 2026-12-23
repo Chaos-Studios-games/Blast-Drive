@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using BlastDrive.Player;
 using BlastDrive.Bombs;
+using System;
 
 namespace BlastDrive.Match
 {
@@ -22,7 +23,7 @@ namespace BlastDrive.Match
         private int testPlayerCount = 4;
 
         private readonly List<MatchParticipant> participants = new();
-
+        public event Action<MatchParticipant, int> ParticipantEliminated;
         private readonly Color[] playerColors =
         {
             new Color(0.38f, 0.65f, 0.98f),
@@ -139,6 +140,11 @@ namespace BlastDrive.Match
                 );
 
                 Debug.Log($"Alive players: {GetAliveCount()}");
+
+                ParticipantEliminated?.Invoke(
+                    participant,
+                    avatar.EliminatedByPlayerId
+                );
 
                 break;
             }

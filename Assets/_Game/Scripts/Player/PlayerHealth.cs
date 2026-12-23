@@ -12,7 +12,8 @@ namespace BlastDrive.Player
         private float invulnerabilityDuration = 0.6f;
 
         public int CurrentHealth { get; private set; }
-
+        public int PlayerId { get; private set; }
+        public int EliminatedByPlayerId { get; private set; }
         public bool IsAlive => CurrentHealth > 0;
 
         public event Action<PlayerHealth> Died;
@@ -24,7 +25,14 @@ namespace BlastDrive.Player
             CurrentHealth = maxHealth;
         }
 
-        public bool TryTakeDamage(int amount)
+        public void SetPlayerId(int playerId)
+        {
+            PlayerId = playerId;
+        }
+
+        public bool TryTakeDamage(
+            int amount,
+            int sourcePlayerId = 0)
         {
             if (!IsAlive || amount <= 0)
                 return false;
@@ -40,10 +48,14 @@ namespace BlastDrive.Player
             invulnerableUntil =
                 Time.time + invulnerabilityDuration;
 
-            Debug.Log($"{name}: {CurrentHealth}/{maxHealth} HP");
+            Debug.Log(
+                $"{name}: {CurrentHealth}/{maxHealth} HP"
+            );
 
             if (!IsAlive)
             {
+                EliminatedByPlayerId = sourcePlayerId;
+
                 Die();
             }
 
@@ -52,7 +64,10 @@ namespace BlastDrive.Player
 
         private void Die()
         {
-            Debug.Log($"{name} was eliminated.");
+            Debug.Log(
+                $"{name} was eliminated by Player ID: " +
+                $"{EliminatedByPlayerId}"
+            );
 
             Died?.Invoke(this);
 

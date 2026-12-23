@@ -8,7 +8,7 @@ namespace BlastDrive.Bombs
         [SerializeField] private float fuseTime = 3f;
 
         public int ExplosionRange { get; private set; }
-
+        public int OwnerPlayerId { get; private set; }
         public Vector3Int Cell { get; private set; }
 
         public event Action<Bomb> Detonated;
@@ -16,10 +16,14 @@ namespace BlastDrive.Bombs
         private float remainingTime;
         private bool isArmed;
 
-        public void Initialize(Vector3Int cell, int explosionRange)
+        public void Initialize(
+            Vector3Int cell,
+            int explosionRange,
+            int ownerPlayerId)
         {
             Cell = cell;
             ExplosionRange = Mathf.Max(1, explosionRange);
+            OwnerPlayerId = ownerPlayerId;
 
             remainingTime = fuseTime;
             isArmed = true;
