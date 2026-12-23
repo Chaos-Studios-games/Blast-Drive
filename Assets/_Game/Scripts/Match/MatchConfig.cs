@@ -29,11 +29,19 @@ namespace BlastDrive.Match
         [SerializeField, Min(1)]
         private int roundCount = 3;
 
+        [SerializeField, Min(0f)]
+        private float countdownSeconds = 3f;
+
+        [SerializeField, Min(0f)]
+        private float roundIntervalSeconds = 3f;
+
         public string DisplayName => displayName;
         public GameModeType GameMode => gameMode;
         public MatchFormat Format => format;
         public int MaxPlayers => maxPlayers;
         public float TimeLimitSeconds => timeLimitSeconds;
         public int RoundCount => roundCount;
+        public float CountdownSeconds => countdownSeconds;
+        public float RoundIntervalSeconds => roundIntervalSeconds;
     }
 }

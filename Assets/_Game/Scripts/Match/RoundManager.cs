@@ -10,10 +10,12 @@ namespace BlastDrive.Match
         [SerializeField] private ScoreManager scoreManager;
         public RoundState State { get; private set; }
             = RoundState.Waiting;
+        public float CountdownRemaining { get; private set; }
 
+        public float RoundTimeRemaining { get; private set; }
         public event Action RoundFinished;
 
-        public bool BeginRound()
+        public bool BeginRound(MatchConfig config)
         {
             if (State != RoundState.Waiting &&
                 State != RoundState.Finished)
@@ -21,7 +23,9 @@ namespace BlastDrive.Match
                 return false;
             }
 
-            if (playerManager == null || scoreManager == null)
+            if (config == null ||
+                playerManager == null ||
+                scoreManager == null)
             {
                 Debug.LogError("Round references not assigned.");
                 return false;
@@ -40,6 +44,9 @@ namespace BlastDrive.Match
                 return false;
             }
 
+            CountdownRemaining = config.CountdownSeconds;
+            RoundTimeRemaining = config.TimeLimitSeconds;
+
             ChangeState(RoundState.Countdown);
 
             return true;
@@ -51,6 +58,8 @@ namespace BlastDrive.Match
             if (State != RoundState.Countdown)
                 return;
 
+            CountdownRemaining = 0f;
+
             ChangeState(RoundState.Playing);
         }
 
@@ -60,10 +69,11 @@ namespace BlastDrive.Match
             if (State != RoundState.Playing)
                 return;
 
+            RoundTimeRemaining = 0f;
+
             ChangeState(RoundState.Collapse);
         }
 
-        [ContextMenu("Finish Round")]
         [ContextMenu("Finish Round")]
         public void FinishRound()
         {
@@ -96,9 +106,50 @@ namespace BlastDrive.Match
             RoundFinished?.Invoke();
         }
 
+        private void Update()
+        {
+            switch (State)
+            {
+                case RoundState.Countdown:
+
+                    CountdownRemaining = Mathf.Max(
+                        0f,
+                        CountdownRemaining - Time.deltaTime
+                    );
+
+                    if (CountdownRemaining <= 0f)
+                    {
+                        StartPlaying();
+                    }
+
+                    break;
+
+                case RoundState.Playing:
+
+                    RoundTimeRemaining = Mathf.Max(
+                        0f,
+                        RoundTimeRemaining - Time.deltaTime
+                    );
+
+                    if (RoundTimeRemaining <= 0f &&
+                        playerManager.GetAliveCount() > 1)
+                    {
+                        StartCollapse();
+                    }
+
+                    break;
+            }
+        }
+
         private void ChangeState(RoundState newState)
         {
             State = newState;
+
+            bool gameplayEnabled =
+                State == RoundState.Playing ||
+                State == RoundState.Collapse;
+
+            playerManager.SetGameplayEnabled(gameplayEnabled);
 
             Debug.Log($"Round State: {State}");
         }
@@ -115,6 +166,17 @@ namespace BlastDrive.Match
             {
                 FinishRound();
             }
+        }
+
+
+        [ContextMenu("Print Timer")]
+        private void PrintTimer()
+        {
+            Debug.Log(
+                $"State: {State} | " +
+                $"Countdown: {CountdownRemaining:F1}s | " +
+                $"Round Time: {RoundTimeRemaining:F1}s"
+            );
         }
     }
 }

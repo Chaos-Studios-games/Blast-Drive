@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 namespace BlastDrive.Match
@@ -8,10 +9,14 @@ namespace BlastDrive.Match
         [SerializeField] private MatchConfig config;
         [SerializeField] private RoundManager roundManager;
         [SerializeField] private ScoreManager scoreManager;
+        [SerializeField] private RoundResetManager roundResetManager;
+
         public MatchState State { get; private set; }
             = MatchState.Waiting;
 
         public int CurrentRound { get; private set; }
+
+        private Coroutine nextRoundRoutine;
 
         private void OnEnable()
         {
@@ -27,52 +32,63 @@ namespace BlastDrive.Match
             {
                 roundManager.RoundFinished -= OnRoundFinished;
             }
+
+            if (nextRoundRoutine != null)
+            {
+                StopCoroutine(nextRoundRoutine);
+
+                nextRoundRoutine = null;
+            }
         }
 
         [ContextMenu("Start Match")]
         public void StartMatch()
         {
-            if (config == null ||
-                roundManager == null ||
-                scoreManager == null)
-            {
-                Debug.LogError("Match references not assigned.");
-                return;
-            }
             if (State != MatchState.Waiting)
                 return;
 
-            if (config == null || roundManager == null)
+            if (config == null ||
+                roundManager == null ||
+                scoreManager == null ||
+                roundResetManager == null)
             {
-                Debug.LogError("Match references not assigned.");
+                Debug.LogError(
+                    "Match references not assigned."
+                );
+
                 return;
             }
 
             scoreManager.ResetScores();
+
             CurrentRound = 0;
 
             ChangeState(MatchState.Playing);
 
-            StartNextRound();
+            if (!StartNextRound())
+            {
+                ChangeState(MatchState.Waiting);
+            }
         }
 
-        [ContextMenu("Start Next Round")]
-        public void StartNextRound()
+        private bool StartNextRound()
         {
             if (State != MatchState.Playing)
-                return;
+                return false;
 
             if (CurrentRound >= config.RoundCount)
-                return;
+                return false;
 
-            if (!roundManager.BeginRound())
-                return;
+            if (!roundManager.BeginRound(config))
+                return false;
 
             CurrentRound++;
 
             Debug.Log(
                 $"Round {CurrentRound}/{config.RoundCount}"
             );
+
+            return true;
         }
 
         private void OnRoundFinished()
@@ -82,17 +98,51 @@ namespace BlastDrive.Match
 
             Debug.Log($"Round {CurrentRound} finished.");
 
+            bool cleaned =
+                roundResetManager.StopRoundObjects();
+
             if (CurrentRound >= config.RoundCount)
             {
                 ChangeState(MatchState.Finished);
 
                 scoreManager.PrintMatchResult();
-            }
-            else
-            {
-                scoreManager.PrintScoreboard();
 
-                Debug.Log("Waiting for next round.");
+                return;
+            }
+
+            scoreManager.PrintScoreboard();
+
+            if (!cleaned)
+                return;
+
+            if (nextRoundRoutine == null)
+            {
+                nextRoundRoutine = StartCoroutine(
+                    PrepareNextRound()
+                );
+            }
+        }
+
+        private IEnumerator PrepareNextRound()
+        {
+            Debug.Log("Preparing next round...");
+
+            yield return new WaitForSeconds(
+                config.RoundIntervalSeconds
+            );
+
+            nextRoundRoutine = null;
+
+            if (!roundResetManager.TryResetRound())
+            {
+                Debug.LogError("Round reset failed.");
+
+                yield break;
+            }
+
+            if (!StartNextRound())
+            {
+                Debug.LogError("Unable to start next round.");
             }
         }
 

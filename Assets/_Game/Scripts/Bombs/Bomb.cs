@@ -12,7 +12,7 @@ namespace BlastDrive.Bombs
         public Vector3Int Cell { get; private set; }
 
         public event Action<Bomb> Detonated;
-
+        public event Action<Bomb> Removed;
         private float remainingTime;
         private bool isArmed;
 
@@ -52,6 +52,22 @@ namespace BlastDrive.Bombs
             isArmed = false;
 
             Detonated?.Invoke(this);
+
+            Removed?.Invoke(this);
+
+            Destroy(gameObject);
+        }
+
+        public void Cancel()
+        {
+            if (!isArmed)
+                return;
+
+            isArmed = false;
+
+            Removed?.Invoke(this);
+
+            gameObject.SetActive(false);
 
             Destroy(gameObject);
         }

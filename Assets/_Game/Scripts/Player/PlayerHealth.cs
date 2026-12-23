@@ -15,7 +15,7 @@ namespace BlastDrive.Player
         public int PlayerId { get; private set; }
         public int EliminatedByPlayerId { get; private set; }
         public bool IsAlive => CurrentHealth > 0;
-
+        public bool CanAct { get; private set; }
         public event Action<PlayerHealth> Died;
 
         private float invulnerableUntil;
@@ -34,7 +34,7 @@ namespace BlastDrive.Player
             int amount,
             int sourcePlayerId = 0)
         {
-            if (!IsAlive || amount <= 0)
+            if (!CanAct || !IsAlive || amount <= 0)
                 return false;
 
             if (Time.time < invulnerableUntil)
@@ -60,6 +60,22 @@ namespace BlastDrive.Player
             }
 
             return true;
+        }
+
+        public void SetGameplayEnabled(bool enabled)
+        {
+            CanAct = enabled && IsAlive;
+        }
+
+        public void Eliminate(int sourcePlayerId = 0)
+        {
+            if (!IsAlive)
+                return;
+
+            CurrentHealth = 0;
+            EliminatedByPlayerId = sourcePlayerId;
+
+            Die();
         }
 
         private void Die()

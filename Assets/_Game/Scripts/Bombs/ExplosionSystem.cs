@@ -86,5 +86,15 @@ namespace BlastDrive.Bombs
                 arenaGrid.DestroyBlock(cell);
             }
         }
+
+        public void ClearExplosions()
+        {
+            foreach (Transform child in transform)
+            {
+                child.gameObject.SetActive(false);
+
+                Destroy(child.gameObject);
+            }
+        }
     }
 }

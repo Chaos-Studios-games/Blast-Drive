@@ -39,6 +39,8 @@ namespace BlastDrive.Player
 
         private void Update()
         {
+            if (!health.CanAct)
+                return;
             if (placeBombAction.WasPressedThisFrame())
             {
                 TryPlaceBomb();
@@ -61,12 +63,12 @@ namespace BlastDrive.Player
 
             activeBombs++;
 
-            bomb.Detonated += OnOwnBombDetonated;
+            bomb.Removed += OnOwnBombRemoved;
         }
 
-        private void OnOwnBombDetonated(Bomb bomb)
+        private void OnOwnBombRemoved(Bomb bomb)
         {
-            bomb.Detonated -= OnOwnBombDetonated;
+            bomb.Removed -= OnOwnBombRemoved;
 
             activeBombs = Mathf.Max(0, activeBombs - 1);
         }

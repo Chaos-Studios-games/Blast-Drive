@@ -83,5 +83,30 @@ namespace BlastDrive.Bombs
                 }
             }
         }
+
+        public void RemoveBombAtCell(Vector3Int cell)
+        {
+            if (!bombs.TryGetValue(cell, out Bomb bomb))
+                return;
+
+            bombs.Remove(cell);
+
+            if (bomb == null)
+                return;
+
+            bomb.Detonated -= OnBombDetonated;
+
+            bomb.Cancel();
+        }
+
+        public void ClearBombs()
+        {
+            List<Vector3Int> cells = new(bombs.Keys);
+
+            foreach (Vector3Int cell in cells)
+            {
+                RemoveBombAtCell(cell);
+            }
+        }
     }
 }

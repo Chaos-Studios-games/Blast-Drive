@@ -79,14 +79,27 @@ namespace BlastDrive.Match
 
         private void CreateParticipant(
             int index,
-            Vector3 position
-        )
+            Vector3 position)
         {
             MatchParticipant participant = new(
                 index + 1,
                 $"Player {index + 1}"
             );
 
+            participants.Add(participant);
+
+            SpawnAvatar(participant, index, position);
+
+            Debug.Log(
+                $"Participant registered: {participant.DisplayName}"
+            );
+        }
+
+        private void SpawnAvatar(
+            MatchParticipant participant,
+            int index,
+            Vector3 position)
+        {
             PlayerHealth selectedPrefab = index == 0
                 ? playerPrefab
                 : testDummyPrefab;
@@ -119,13 +132,55 @@ namespace BlastDrive.Match
 
             participant.AssignAvatar(avatar);
 
-            participants.Add(participant);
+            avatar.SetGameplayEnabled(false);
 
             avatar.Died += OnPlayerDied;
+        }
 
-            Debug.Log(
-                $"Participant registered: {participant.DisplayName}"
-            );
+        public bool TryResetPlayers()
+        {
+            Vector3[] positions =
+                new Vector3[participants.Count];
+
+            for (int i = 0; i < participants.Count; i++)
+            {
+                if (!spawnManager.TryGetSpawnPosition(
+                    i, out positions[i]))
+                {
+                    Debug.LogError(
+                        $"Invalid spawn for Player {i + 1}"
+                    );
+
+                    return false;
+                }
+            }
+
+            foreach (MatchParticipant participant in participants)
+            {
+                PlayerHealth avatar = participant.Avatar;
+
+                if (avatar == null)
+                    continue;
+
+                avatar.Died -= OnPlayerDied;
+
+                avatar.gameObject.SetActive(false);
+
+                Destroy(avatar.gameObject);
+            }
+
+            for (int i = 0; i < participants.Count; i++)
+            {
+                SpawnAvatar(
+                    participants[i],
+                    i,
+                    positions[i]
+                );
+            }
+
+            Debug.Log("All player avatars restored.");
+
+            return true;
         }
 
         private void OnPlayerDied(PlayerHealth avatar)
@@ -170,6 +225,25 @@ namespace BlastDrive.Match
                 if (participant.Avatar != null)
                 {
                     participant.Avatar.Died -= OnPlayerDied;
+                }
+            }
+        }
+
+
+        public void SetGameplayEnabled(bool enabled)
+        {
+            foreach (MatchParticipant participant in participants)
+            {
+                if (!participant.IsAlive)
+                    continue;
+
+                participant.Avatar.SetGameplayEnabled(enabled);
+
+                if (!enabled &&
+                    participant.Avatar.TryGetComponent<Rigidbody2D>(
+                        out Rigidbody2D rb))
+                {
+                    rb.linearVelocity = Vector2.zero;
                 }
             }
         }
