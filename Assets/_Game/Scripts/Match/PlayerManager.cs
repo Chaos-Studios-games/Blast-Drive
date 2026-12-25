@@ -121,13 +121,14 @@ namespace BlastDrive.Match
                 bombPlacement.SetBombManager(bombManager);
             }
 
-            SpriteRenderer sprite =
-                avatar.GetComponentInChildren<SpriteRenderer>();
+            PlayerVisual visual =
+                avatar.GetComponentInChildren<PlayerVisual>();
 
-            if (sprite != null)
+            if (visual != null)
             {
-                sprite.color =
-                    playerColors[index % playerColors.Length];
+                visual.SetPlayerColor(
+                    playerColors[index % playerColors.Length]
+                );
             }
 
             participant.AssignAvatar(avatar);
