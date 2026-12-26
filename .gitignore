@@ -141,3 +141,7 @@ crashlytics-build.properties
 # Third-party licensed assets
 /Assets/ThirdParty/Atomic Realm/
 /Assets/ThirdParty/Atomic Realm.meta
+
+# Pixel Explosive - licensed assets
+/Assets/ThirdParty/PixelExplosive/
+/Assets/ThirdParty/PixelExplosive.meta
